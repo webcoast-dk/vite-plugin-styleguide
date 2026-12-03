@@ -1,3 +1,5 @@
+import type { ComponentContext } from '../../../types/component'
+
 interface ComponentVariantRecordInterface {
     identifier: string
     label: string
@@ -22,7 +24,7 @@ class ComponentVariantRecord {
     private defaultHandle: string
     private customHandle?: string
     private templateFile?: string
-    private context?: {}
+    private context?: ComponentContext
 
     constructor(
         identifier: string,
@@ -30,7 +32,7 @@ class ComponentVariantRecord {
         defaultHandle: string,
         customHandle?: string,
         templateFile?: string,
-        context?: {}
+        context?: ComponentContext
     ) {
         this.identifier = identifier
         this.label = label
@@ -60,7 +62,7 @@ class ComponentVariantRecord {
         return this.templateFile
     }
 
-    getContext(): {} | undefined {
+    getContext(): ComponentContext | undefined {
         return this.context
     }
 }
@@ -73,7 +75,7 @@ class ComponentRecord {
     private templateFile: string
     private variants: ComponentVariantRecord[]
     private sorting?: number
-    private context?: {}
+    private context?: ComponentContext
     private layout?: string
 
     constructor(
@@ -83,7 +85,7 @@ class ComponentRecord {
         defaultHandle: string,
         customHandle?: string,
         variants: ComponentVariantRecord[] = [],
-        context?: {},
+        context?: ComponentContext,
         layout?: string,
     ) {
         this.identifier = identifier
@@ -129,7 +131,7 @@ class ComponentRecord {
         return this.sorting
     }
 
-    getContext(): {} | undefined {
+    getContext(): ComponentContext | undefined {
         return this.context
     }
 

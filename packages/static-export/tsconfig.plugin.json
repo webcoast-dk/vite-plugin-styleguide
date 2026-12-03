@@ -7,7 +7,7 @@
         "target": "ES2022",
         "moduleResolution": "bundler",
         "esModuleInterop": true,
-        "strict": true,
+        "strict": true
     },
     "include": ["src/plugin/**/*.ts"],
 }

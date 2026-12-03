@@ -16,16 +16,16 @@ export function renderMiddleware(componentsBasePath: string, nunjucksOptions: Nu
             }
         }
 
-        try {
-            const componentRendered = new ComponentRenderer(path.join(process.cwd(), componentsBasePath), nunjucksOptions)
-            res.statusCode = 200
-            res.setHeader('Content-Type', 'text/html')
-            res.end(componentRendered.renderPreview(componentIdentifier, variantIdentifier))
-        } catch (e) {
+        const componentRendered = new ComponentRenderer(path.join(process.cwd(), componentsBasePath), nunjucksOptions)
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'text/html')
+        componentRendered.renderPreview(componentIdentifier, variantIdentifier).then(rendered => {
+            res.end(rendered)
+        }).catch(e => {
             console.error(`Error rendering component ${componentIdentifier + (variantIdentifier != '' ? `--${variantIdentifier}` : '')}:`, e);
             res.statusCode = 500;
             res.setHeader('Content-Type', 'text/plain');
             res.end(e instanceof Error ? e.message : `Error rendering component ${componentIdentifier + (variantIdentifier != '' ? `--${variantIdentifier}` : '')}`);
-        }
+        })
     }
 }

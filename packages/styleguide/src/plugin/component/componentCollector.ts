@@ -1,7 +1,8 @@
-import type { ComponentConfig, ComponentTree } from '../../../types/component'
-import fs from 'fs'
-import path from 'path'
+import * as path from 'node:path'
+import * as fs from 'node:fs'
+import yaml from 'js-yaml'
 import merge from 'lodash.merge'
+import type { ComponentConfig, ComponentTree } from '../../../types/component'
 import { ComponentRecord, ComponentVariantRecord } from './componentRecord.js'
 import { ComponentGroup } from './componentGroup.js'
 
@@ -69,28 +70,27 @@ class ComponentCollector {
             }
         }
 
-        const cleanupStack = [{ group: root }] as Array<{ group: ComponentGroup, parent?: ComponentGroup }>
-        while (cleanupStack.length) {
-            const { group, parent } = cleanupStack.pop()!
-            if (group.getGroups().length === 0 && group.getComponents().length === 0 && parent) {
-                // Remove empty group
-                parent.getGroups().splice(parent.getGroups().indexOf(group), 1)
-            } else {
-                for (const subGroup of group.getGroups()) {
-                    cleanupStack.push({ group: subGroup, parent: group })
+        // Remove empty groups depth-first, so that groups only containing empty groups are removed as well
+        const removeEmptyGroups = (group: ComponentGroup): boolean => {
+            for (const subGroup of [...group.getGroups()]) {
+                if (removeEmptyGroups(subGroup)) {
+                    group.getGroups().splice(group.getGroups().indexOf(subGroup), 1)
                 }
             }
+
+            return group.getGroups().length === 0 && group.getComponents().length === 0
         }
+        removeEmptyGroups(root)
 
         return root
     }
 
     createComponentEntry(filePath: string): ComponentRecord {
-        const config = this.resolveComponentConfiguration(path.relative(this.basePath, filePath.replace(/\.njk$/, '')))
+        const config = this.resolveComponentConfiguration(path.relative(this.basePath, filePath))
         let defaultComponentHandle: string
         if (path.basename(path.dirname(filePath)).replace(/^\d+-/, '') === path.basename(filePath).replace(/\.njk$/, '')) {
             // If the component file is in a directory with the same name, use the directory as base for the handle
-            defaultComponentHandle = path.relative(this.basePath, path.dirname(filePath)).replace(/\d+-/, '')
+            defaultComponentHandle = path.relative(this.basePath, path.dirname(filePath)).replace(/(^|\/)\d+-/g, '$1')
         } else {
             // Otherwise, use the full path including the file name as base for the handle
             defaultComponentHandle = path.relative(this.basePath, filePath).replace(/\.njk$/, '').replace(/(^|\/)\d+-/g, '$1')
@@ -187,7 +187,7 @@ class ComponentCollector {
     }
 
     getIdentifierByHandle(handle: string): string | undefined {
-        return this.handles[handle].getIdentifier() || undefined
+        return this.handles[handle]?.getIdentifier() || undefined
     }
 
     getComponentByHandle(handle: string): ComponentRecord | undefined {
@@ -195,7 +195,7 @@ class ComponentCollector {
     }
 
     resolveComponentConfiguration(templateName: string): ComponentConfig {
-        let componentPath = this.basePath + '/' + templateName
+        let componentPath = this.basePath + '/' + templateName.replace(/\.njk$/, '')
 
         let mergedConfig = {} as ComponentConfig
 
@@ -225,6 +225,16 @@ class ComponentCollector {
 
             // Move one level up
             componentPath = path.dirname(componentPath)
+        }
+
+        // Check of the template file contains a YAML preamble
+        const templateCode = fs.readFileSync(path.join(this.basePath, templateName)).toString()
+        const match = (new RegExp(/^-{3,}\n(.*)\n---\n/s)).exec(templateCode)
+        if (match && match[1]) {
+            const yamlConfig = yaml.load(match[1])
+            if (yamlConfig) {
+                mergedConfig = merge(mergedConfig, yamlConfig)
+            }
         }
 
         return mergedConfig

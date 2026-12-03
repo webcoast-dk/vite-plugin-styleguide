@@ -1,0 +1,51 @@
+{
+  "name": "vite-plugin-static-export",
+  "version": "0.1.0",
+  "description": "Vite plugin for static HTML export from Nunjucks component templates",
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "styleguide",
+    "static-site",
+    "nunjucks"
+  ],
+  "license": "MIT",
+  "author": "Thorben Nissen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webcoast-dk/vite-plugin-styleguide.git",
+    "directory": "packages/static-export"
+  },
+  "type": "module",
+  "main": "dist/plugin/vite-plugin-static-export.js",
+  "types": "dist/plugin/vite-plugin-static-export.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin/vite-plugin-static-export.d.ts",
+      "default": "./dist/plugin/vite-plugin-static-export.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "/dist"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.plugin.json",
+    "watch": "tsc -p tsconfig.plugin.json --watch",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "vite": "^7.0.0 || ^8.0.0"
+  },
+  "dependencies": {
+    "vite-plugin-styleguide": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14"
+  }
+}
